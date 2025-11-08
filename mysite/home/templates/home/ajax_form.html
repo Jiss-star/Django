@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}AJAX Form{% endblock %}
+{% block content %}
+  <h2>AJAX Form (No Reload)</h2>
+  <form id="ajax-form" method="post">
+    {% csrf_token %}
+    <input type="text" name="your_name" placeholder="Enter your name">
+    <button type="submit">Submit</button>
+  </form>
+  <p id="response-message" style="margin-top: 20px; font-weight: bold;"></p>
+
+  <script>
+    const form = document.getElementById("ajax-form");
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const formData = new FormData(form);
+      fetch("{% url 'ajax_form' %}", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": form.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById("response-message").textContent = data.message;
+      });
+    });
+  </script>
+{% endblock %}
+
